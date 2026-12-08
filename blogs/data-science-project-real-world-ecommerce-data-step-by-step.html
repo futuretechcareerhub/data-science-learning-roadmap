@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science Project Using Real-World E-commerce Data: A Step-by-Step Guide | Data Science with Python</title>
+<meta name="description" content="Build an end-to-end e-commerce data science project with Python and Pandas: clean order data, explore sales, analyse customers and products, and turn findings into business recommendations.">
+<meta name="keywords" content="e-commerce data science project, real-world e-commerce data analysis, Python e-commerce project, Pandas project, sales analysis, customer analysis, Best Data Science training in india">
+<meta name="robots" content="index, follow"><link rel="canonical" href="https://futuretechcareerhub.github.io/data-science-learning-roadmap/blogs/data-science-project-real-world-ecommerce-data-step-by-step.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Data Science Project Using Real-World E-commerce Data: A Step-by-Step Guide"><meta property="og:description" content="Build an end-to-end e-commerce data science project with Python and Pandas: clean order data, explore sales, analyse customers and products, and turn findings into business recommendations."><meta property="og:url" content="https://futuretechcareerhub.github.io/data-science-learning-roadmap/blogs/data-science-project-real-world-ecommerce-data-step-by-step.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Data Science Project Using Real-World E-commerce Data: A Step-by-Step Guide","description":"Build an end-to-end e-commerce data science project with Python and Pandas: clean order data, explore sales, analyse customers and products, and turn findings into business recommendations.","datePublished":"2026-12-08","dateModified":"2026-12-08","mainEntityOfPage":{"@type":"WebPage","@id":"https://futuretechcareerhub.github.io/data-science-learning-roadmap/blogs/data-science-project-real-world-ecommerce-data-step-by-step.html"},"author":{"@type":"Organization","name":"Future Tech Career Hub"},"publisher":{"@type":"Organization","name":"Future Tech Career Hub"}}</script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;line-height:1.75;color:#263238;background:#f5f7fa}header{background:#111827;color:#fff;padding:48px 20px;text-align:center}header h1{max-width:950px;margin:0 auto 12px;font-size:36px;line-height:1.25}header p{max-width:850px;margin:auto;color:#e5e7eb}main{max-width:900px;margin:32px auto;padding:0 20px}.content{background:#fff;padding:32px;border-radius:12px}h2{color:#111827;margin-top:34px}h3{color:#273449}pre{background:#111827;color:#f9fafb;padding:18px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.55}code{font-family:Consolas,monospace}a{color:#1d4ed8}.note{background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;margin:20px 0}.cta{margin-top:30px;padding:26px;background:#111827;color:#fff;border-radius:10px;text-align:center}.cta h2{color:#fff;margin-top:0}.cta a{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold}footer{text-align:center;padding:25px;color:#64748b}@media(max-width:650px){header h1{font-size:29px}.content{padding:22px}}
+</style></head><body>
+<header><h1>Data Science Project Using Real-World E-commerce Data: A Step-by-Step Guide</h1><p>Work through an end-to-end Python project to discover sales patterns, customer behaviour and product performance from e-commerce order data.</p></header>
+<main><article class="content">
+<p>E-commerce businesses generate data whenever customers browse products, place orders, use discounts, make payments or return items. When these records are analysed together, they can reveal which products drive revenue, when demand changes, how customers purchase and where the business may be losing value.</p>
+<p>This project follows a practical data science workflow using order-level or transaction-level data. You will define business questions, inspect and clean the dataset, perform exploratory data analysis (EDA), create customer and product metrics, and communicate recommendations. The emphasis is on making the analysis reproducible and useful—not simply creating charts.</p>
+<div class="note"><strong>Dataset note:</strong> Use a public e-commerce dataset whose licence permits analysis, or a properly anonymised dataset you are authorised to use. The column names in this guide are an example schema; map them to the fields in your selected dataset. Do not publish customer names, emails, addresses, payment details or other personal information.</div>
+<h2>1. Define the business problem</h2>
+<p>Start with a decision the business needs to make. A broad question such as “analyse e-commerce data” is difficult to measure. Convert it into focused questions:</p>
+<ul><li>How are orders, units sold and net sales changing over time?</li><li>Which product categories and products contribute the most revenue?</li><li>Which customers purchase repeatedly, and how concentrated is revenue among top customers?</li><li>Do discounts appear alongside higher order volume, and what happens to realised revenue?</li><li>What patterns appear in cancellations or returns, if those fields are available?</li></ul>
+<p>Choose a small set of key performance indicators (KPIs) before opening the data. Useful starting metrics include order count, units sold, gross sales, discounts, net sales, average order value (AOV), repeat-customer rate and return rate. Write down each metric's definition so that everyone interprets it consistently.</p>
+<h2>2. Understand the dataset and its grain</h2>
+<p>A common e-commerce dataset contains one row per order line rather than one row per complete order. An order with three products may therefore appear in three rows. This distinction matters: summing line revenue is appropriate for sales, but counting rows is not the same as counting orders.</p>
+<p>For this tutorial, assume the file has these fields:</p>
+<ul><li><code>order_id</code> — unique identifier for an order</li><li><code>customer_id</code> — pseudonymous customer identifier</li><li><code>order_date</code> — date and time of the order</li><li><code>product_id</code> and <code>category</code> — product and category details</li><li><code>quantity</code> and <code>unit_price</code> — units purchased and listed unit price</li><li><code>discount</code> — discount amount per line, if available</li><li><code>status</code> — order status, such as completed, cancelled or returned</li></ul>
+<p>Check the dataset documentation. Confirm currency, timezone, whether discounts are percentages or amounts, how returns are represented, and whether cancelled orders remain in the file. Never assume a column's meaning from its name alone.</p>
+<h2>3. Set up Python and load the data</h2>
+<p>Install the main libraries:</p><pre><code>pip install pandas numpy matplotlib</code></pre>
+<p>Load the CSV and inspect its structure before changing anything:</p>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("ecommerce_orders.csv")
+print(df.head())
+print(df.shape)
+print(df.info())
+print(df.isna().sum().sort_values(ascending=False))
+print(df.nunique().sort_values(ascending=False).head(15))</code></pre>
+<p>These checks reveal row count, data types, missing values and identifier cardinality. Also inspect date ranges, category labels, quantity distributions and unusual prices. Keep a copy of the raw file unchanged so that every transformation can be reproduced.</p>
+<h2>4. Clean and validate the records</h2>
+<p>Convert dates and numeric columns explicitly. Remove exact duplicate rows only after checking why they exist. Do not automatically delete every repeated order ID: multiple lines for the same order are expected in line-item data.</p>
+<pre><code>df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+for col in ["quantity", "unit_price", "discount"]:
+    if col in df.columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+print("Exact duplicate rows:", df.duplicated().sum())
+df = df.drop_duplicates().copy()
+required = ["order_id", "customer_id", "order_date", "quantity", "unit_price"]
+df = df.dropna(subset=required).copy()
+invalid = (df["quantity"] <= 0) | (df["unit_price"] < 0)
+print("Rows needing quantity/price review:", invalid.sum())</code></pre>
+<p>Negative quantities or prices can sometimes represent refunds or adjustments rather than errors. Review the source's accounting rules before removing them. Missing customer IDs may be valid for guest checkout; keep those rows for sales analysis if appropriate, but exclude them from customer-level metrics.</p>
+<p>For a simple completed-order analysis, filter statuses only after understanding the status definitions. If the source has separate refund records, account for them explicitly rather than subtracting the same return twice.</p>
+<h2>5. Create consistent sales metrics</h2>
+<p>For a dataset where <code>discount</code> is an amount per line, line-level net sales can be calculated as quantity multiplied by unit price, minus the discount. If discount is stored as a percentage, convert it first. The following example assumes an amount and clips negative net line values for this reporting metric; adapt that rule to the dataset's refund policy.</p>
+<pre><code>df["gross_sales"] = df["quantity"] * df["unit_price"]
+if "discount" in df.columns:
+    df["discount"] = df["discount"].fillna(0)
+    df["net_sales"] = df["gross_sales"] - df["discount"]
+else:
+    df["net_sales"] = df["gross_sales"]
+df["order_month"] = df["order_date"].dt.to_period("M").astype(str)
+if "status" in df.columns:
+    completed = df[df["status"].str.lower().eq("completed")].copy()
+else:
+    completed = df.copy()
+monthly_sales = (
+    completed.groupby("order_month")
+    .agg(orders=("order_id", "nunique"), units=("quantity", "sum"),
+         gross_sales=("gross_sales", "sum"), net_sales=("net_sales", "sum"))
+    .reset_index()
+)
+monthly_sales["average_order_value"] = monthly_sales["net_sales"] / monthly_sales["orders"]
+print(monthly_sales.tail())</code></pre>
+<p>Average order value is total net sales divided by distinct orders—not divided by the number of line items. If taxes, shipping, refunds or cancellations are included in the source, define whether they belong in your revenue KPI and explain the choice in the project documentation.</p>
+<h2>6. Explore sales trends with EDA</h2>
+<p>Exploratory data analysis helps you understand what is happening before making claims about why it is happening. Plot monthly net sales and order volume separately because revenue can rise due to more orders, higher basket value or both.</p>
+<pre><code>fig, ax = plt.subplots(figsize=(10, 5))
+ax.plot(monthly_sales["order_month"], monthly_sales["net_sales"], marker="o")
+ax.set_title("Monthly Net Sales")
+ax.set_xlabel("Month")
+ax.set_ylabel("Net sales")
+ax.tick_params(axis="x", rotation=45)
+plt.tight_layout()
+plt.show()
+
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.bar(monthly_sales["order_month"], monthly_sales["orders"])
+ax.set_title("Monthly Order Volume")
+ax.set_xlabel("Month")
+ax.set_ylabel("Distinct orders")
+ax.tick_params(axis="x", rotation=45)
+plt.tight_layout()
+plt.show()</code></pre>
+<p>Look for sustained changes, seasonal patterns, incomplete months and sudden anomalies. A partial current month should not be compared directly with a complete previous month without adjusting for the number of days observed. A trend is a signal to investigate, not proof of its cause.</p>
+<h2>7. Analyse product and category performance</h2>
+<p>Product analysis can show where sales are concentrated and which categories deserve further investigation. Aggregate by category and product using net sales, units and distinct orders.</p>
+<pre><code>category_summary = (
+    completed.groupby("category")
+    .agg(net_sales=("net_sales", "sum"), units_sold=("quantity", "sum"),
+         orders=("order_id", "nunique"))
+    .sort_values("net_sales", ascending=False)
+)
+print(category_summary.head(10))
+top_categories = category_summary.head(10).sort_values("net_sales")
+top_categories["net_sales"].plot(kind="barh", figsize=(9, 5),
+                                 title="Top Categories by Net Sales")
+plt.xlabel("Net sales")
+plt.tight_layout()
+plt.show()</code></pre>
+<p>High revenue does not necessarily mean high profitability. If product cost, fulfilment expense and marketing cost are unavailable, describe the result as revenue performance—not profit. A high-volume category with frequent returns may need a different action from a low-volume category with a high average selling price.</p>
+<h2>8. Understand customer purchasing behaviour</h2>
+<p>Customer-level aggregation helps identify repeat purchasing and revenue concentration. Use only a pseudonymous customer key and avoid exposing individual-level details in a public portfolio.</p>
+<pre><code>customer_summary = (
+    completed.dropna(subset=["customer_id"])
+    .groupby("customer_id")
+    .agg(orders=("order_id", "nunique"), net_sales=("net_sales", "sum"),
+         first_order=("order_date", "min"), last_order=("order_date", "max"))
+)
+customer_summary["days_between_first_last"] = (
+    customer_summary["last_order"] - customer_summary["first_order"]
+).dt.days
+repeat_rate = customer_summary["orders"].gt(1).mean()
+print("Customers analysed:", len(customer_summary))
+print("Repeat customer rate:", round(repeat_rate * 100, 2), "%")
+print(customer_summary.sort_values("net_sales", ascending=False).head(10))</code></pre>
+<p>Repeat-customer rate here means the share of identified customers with more than one distinct order during the observed period. It is not the same as retention or cohort retention. A customer who purchased once near the end of the dataset had less time to return, so comparisons should account for observation windows.</p>
+<h2>9. Investigate discounts, returns and customer experience</h2>
+<p>If discount data is available, compare order counts, average order value and net sales across discount bands. Treat the result as descriptive: customers receiving discounts may differ from customers who do not. A causal claim that discounts increased sales requires a stronger design, such as a controlled experiment or a credible quasi-experimental analysis.</p>
+<p>If return or cancellation fields are available, calculate rates using a clearly stated denominator. For example, returned-order rate can be returned distinct orders divided by eligible placed orders. Avoid counting returned line items as returned orders when one order contains several products.</p>
+<ul><li>Are returns concentrated in particular categories or product sizes?</li><li>Do cancellations increase during specific fulfilment periods?</li><li>Are high-discount orders associated with lower net sales per unit?</li><li>Do repeat customers behave differently from first-time buyers?</li></ul>
+<p>These are investigation prompts. The dataset may not contain enough information to answer every question reliably.</p>
+<h2>10. Turn analysis into business recommendations</h2>
+<p>A strong data science project connects each finding to evidence, a possible action and a measurable follow-up. Avoid generic conclusions such as “increase marketing” or “focus on top products.” Instead, document the observation and the next test.</p>
+<ul>
+<li><strong>Sales trend:</strong> If a category's sales have declined for several complete periods, inspect stock availability, price changes and traffic before recommending a promotion.</li>
+<li><strong>Product concentration:</strong> If a small group of products contributes a large share of sales, review stockout risk and supplier dependencies.</li>
+<li><strong>Repeat purchasing:</strong> If repeat activity is low in a customer segment, test a relevant post-purchase communication strategy and measure incremental repeat orders.</li>
+<li><strong>Returns:</strong> If a product group has an unusually high return rate, investigate descriptions, sizing information, quality feedback and fulfilment records.</li>
+<li><strong>Discounts:</strong> Compare contribution margin—not just revenue—before deciding whether a discount campaign is commercially successful.</li>
+</ul>
+<p>For every recommendation, include an owner, proposed action, success metric and review period. Where possible, run an A/B test or another controlled evaluation to determine whether the action caused the observed improvement.</p>
+<h2>11. Structure the project for a portfolio</h2>
+<p>Organise the repository so another learner or reviewer can reproduce the work:</p>
+<pre><code>ecommerce-data-science-project/
+├── data/
+│   └── README.md
+├── notebooks/
+│   └── ecommerce_eda.ipynb
+├── src/
+│   └── analysis.py
+├── outputs/
+│   └── charts/
+├── README.md
+└── requirements.txt</code></pre>
+<p>Do not commit restricted datasets or private customer records. In the README, include the dataset source and licence, business problem, field definitions, cleaning decisions, KPI formulas, analysis steps, key findings, limitations and instructions to run the notebook. Add charts with descriptive titles and explain what each chart supports.</p>
+<h2>12. Common mistakes to avoid</h2>
+<ul><li>Counting order-line rows instead of distinct orders.</li><li>Mixing cancelled, completed and returned transactions without a documented rule.</li><li>Confusing discount percentages with discount amounts.</li><li>Calling revenue “profit” when costs are unavailable.</li><li>Comparing incomplete periods with full periods.</li><li>Publishing personally identifiable customer information.</li><li>Making causal claims from descriptive comparisons.</li><li>Creating charts without stating the business question they answer.</li></ul>
+<h2>Conclusion</h2>
+<p>An e-commerce data science project is valuable because it combines practical data preparation, exploratory analysis, metric design, customer behaviour analysis and business communication. Start with a well-defined question, validate the dataset's structure, document every calculation and turn findings into measurable next steps. These habits make a portfolio project more credible than a notebook containing charts alone.</p>
+<p>To build these capabilities systematically, learners can explore structured <a href="https://www.techpratham.com/courses/data-science-certification-training-in-india">Best Data Science training in india</a> and compare the curriculum, hands-on projects, mentoring and practical learning support before choosing a program.</p>
+<div class="cta"><h2>Build Practical Data Science Skills</h2><p>Explore training that connects Python, data analysis, machine learning and real-world projects.</p><a href="https://www.techpratham.com/courses/data-science-certification-training-in-india">Explore Data Science Training in India</a></div>
+</article></main><footer><p>Future Tech Career Hub | Data Science Learning Roadmap</p></footer></body></html>
